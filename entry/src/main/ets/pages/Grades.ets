@@ -8,8 +8,11 @@ import {
   GRADE_C,
   GRADE_D,
   GRADE_E,
-  gradeLabel
+  gradeLabel,
+  latestByApp,
+  summarizeGrades
 } from '../core/GradeStats';
+import type { GradeRecord, GradeSummary, GradeStatsResult } from '../core/GradeStats';
 
 /**
  * 效果分级面板（FR-5.2 / §10-1）
@@ -56,14 +59,14 @@ struct Grades {
 
   private load(): void {
     try {
-      const s = this.store();
-      const latest = s.latest();
+      const records: Array<GradeRecord> = this.store().all().records;
+      const latest: Array<GradeSummary> = latestByApp(records);
       const out: Array<string> = [];
       for (const r of latest) {
         out.push(`${r.app}   ${r.grade}   ${gradeLabel(r.grade)}`);
       }
       this.rows = out.length > 0 ? out : ['（暂无记录）'];
-      const st = s.stats();
+      const st: GradeStatsResult = summarizeGrades(records);
       const verdict: string = st.enoughSamples
         ? (st.passAb && st.passD ? '✅ 达到 §10-1 门槛' : '⚠️ 未同时达到 A+B ≥ 60% 且 D ≤ 20%')
         : '样本不足 3 款，暂不判定达标';
